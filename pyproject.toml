@@ -1,7 +1,7 @@
 [project]
 name = "pct-dupe"
 version = "0.1.0"
-description = "Add your description here"
+description = "Streamlit dashboard for EA FC Pro Clubs match data"
 readme = "README.md"
 authors = [
     { name = "Kalind Adhikari", email = "adhikarikalind@gmail.com" }
@@ -10,13 +10,18 @@ requires-python = ">=3.13"
 dependencies = [
     "curl-cffi>=0.17.0",
     "pandas>=3.1.2",
-    "requests>=2.34.2",
     "streamlit>=1.68.0",
 ]
 
 [project.scripts]
-pct-dupe = "pct_dupe:main"
+pct-dupe = "pct_dupe.data.fetch:main"
 
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "pytest>=9.2.0",
+]
