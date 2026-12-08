@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from pct-dupe!")
+"""EA FC Pro Clubs dashboard."""

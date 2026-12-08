@@ -4,24 +4,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`pct-dupe` is an early-stage Python (>=3.13) project that pulls EA FC Pro Clubs match data from EA's unofficial API (`https://proclubs.ea.com/api/fc`). `README.md` is empty and there is no test suite, linter config, or CI yet.
+`pct-dupe` (Python >=3.13) is a Streamlit dashboard over EA FC Pro Clubs match data from EA's unofficial API. There is no linter config or CI.
 
 ## Commands
 
 Managed with `uv` (build backend `uv_build`; lockfile `uv.lock`).
 
 - Install deps: `uv sync`
-- Run the script: `uv run python src/pct_dupe/main.py` (makes live network calls and prints the raw response)
-- Run the dashboard: `uv run streamlit run src/pct_dupe/dashboard.py` (reads the root `data.json`)
-- Append new matches to `data.json`: `uv run python -m pct_dupe.update_json_file` (run from the repo root)
-- Note: the `pct-dupe` console script points at `pct_dupe:main` in `src/pct_dupe/__init__.py`, which is still the placeholder "Hello from pct-dupe!" and does not call the API code.
+- Run the dashboard: `uv run streamlit run src/pct_dupe/dashboard.py`
+- Save new matches (live network calls): `uv run pct-dupe`
+- Run the tests: `uv run pytest`
 
 ## Architecture
 
-- `src/pct_dupe/main.py` holds the API client logic: a module-level `curl_cffi` `Session` with `impersonate="chrome"` plus EA-style `Referer`/`Origin` headers. Impersonation is needed because EA's endpoint appears to reject plain `requests` clients, so don't swap it for `requests`. The flow has two steps:
-  1. `get_club_id(name)` calls `/allTimeLeaderboard/search` to resolve a club name to a `clubId`.
-  2. `get_recent_game_log(club_id)` calls `/clubs/matches` with `matchType=leagueMatch`.
-  `CLUB_NAME`, `PLATFORM` (`common-gen5`) and `BASE` are hardcoded constants at the top.
-- `src/pct_dupe/main.ipynb` is the exploratory scratchpad. It mirrors `main.py` and dumps responses to `data.json`. Keep it in sync if you change the client functions.
-- `src/pct_dupe/data.json` is a saved sample response from `/clubs/matches`: a list of matches, each with `matchId`, `timestamp`, and a `clubs` dict keyed by club ID. Use it to inspect the response shape without hitting the API. Numeric values in it are strings.
-- `requests` is declared in `pyproject.toml` but the code uses `curl_cffi`.
+All in `src/pct_dupe/`. Data flows `data` → `analytics` → `ui`.
+
+- `config.py`: `CLUB_NAME`, `PLATFORM`, `DB_PATH`.
+- `data/api.py`: EA client. Uses `curl_cffi` with `impersonate="chrome"` because EA appears to reject plain `requests`.
+- `data/db.py`: SQLite (`pct_clubs.db` at the repo root, committed to git). `matches` keeps EA's raw JSON and is the source of truth; `club_results` and `player_matches` are views over it. `CREATE VIEW IF NOT EXISTS` won't update an existing view: drop it first when changing one.
+- `data/fetch.py`: fetch and save; used by the CLI and the sidebar button.
+- `analytics/` has no Streamlit code. `tables.py` parses matches into one row per player per match (both clubs); everything else starts from it. `events.py` decodes the undocumented `match_event_aggregate_*` ids (community research, so estimates). `xg.py`: shot-zone xG estimate. `rating.py`: the 3-10 rating; metrics, weights and points are constants at the top. `summary.py`: season and explorer tables. `rivalry.py`: crowns, records, targets.
+- `dashboard.py`: entry point and navigation. `ui/pages/` has one module per page, each with `render(context)`; `ui/common.py` builds the cached `Context`; `ui/charts.py` holds the Altair charts.
+- `main.ipynb`: old exploratory scratchpad with its own copy of the client. Nothing imports it.
+
+EA sends numbers as strings. xG here is a two-zone estimate, not a real xG model.
