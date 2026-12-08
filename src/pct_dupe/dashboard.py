@@ -8,7 +8,7 @@ import streamlit as st
 from pct_dupe.config import CLUB_NAME
 from pct_dupe.data.fetch import fetch_new_matches
 from pct_dupe.ui.common import load_context
-from pct_dupe.ui.pages import arena, level_up, matches, method, overview, players
+from pct_dupe.ui.pages import arena, level_up, matches, method, overview, paper, players
 
 # url path -> (title, icon, module)
 PAGES = {
@@ -18,6 +18,7 @@ PAGES = {
     "arena": ("Arena", "🏟️", arena),
     "level-up": ("Level up", "🚀", level_up),
     "ratings": ("How ratings work", "🧮", method),
+    "paper": ("Research paper", "📄", paper),
 }
 
 
