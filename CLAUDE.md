@@ -22,7 +22,7 @@ All in `src/pct_dupe/`. Data flows `data` → `analytics` → `ui`.
 - `config.py`: `CLUB_NAME`, `PLATFORM`, `DB_PATH`.
 - `data/api.py`: EA client. Uses `curl_cffi` with `impersonate="chrome"` because EA appears to reject plain `requests`.
 - `data/db.py`: SQLite (`pct_clubs.db` at the repo root, committed to git). `matches` keeps EA's raw JSON and is the source of truth; `club_results` and `player_matches` are views over it. `CREATE VIEW IF NOT EXISTS` won't update an existing view: drop it first when changing one.
-- `data/fetch.py`: fetch and save; used by the CLI and the sidebar button.
+- `data/fetch.py`: fetch and save; used by the CLI and the sidebar button. A match is a playoff match if its id is in `playoff_matches`; EA's career totals are snapshots in `career`.
 - `analytics/` has no Streamlit code. `tables.py` parses matches into one row per player per match (both clubs); everything else starts from it. `events.py` decodes the undocumented `match_event_aggregate_*` ids (community research, so estimates). `xg.py`: shot-zone xG estimate. `rating.py`: the 3-10 rating; metrics, weights and points are constants at the top. `summary.py`: season and explorer tables. `rivalry.py`: crowns, records, targets.
 - `dashboard.py`: entry point and navigation. `ui/pages/` has one module per page, each with `render(context)`; `ui/common.py` builds the cached `Context`; `ui/charts.py` holds the Altair charts.
 - `assets/research_paper.pdf`: exported snapshot of the methods write-up, shown by `ui/pages/paper.py`. It does not update itself; re-export it when the rating changes.

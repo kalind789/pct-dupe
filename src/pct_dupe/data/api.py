@@ -31,6 +31,15 @@ def get_club_id(club_name: str) -> str:
     return results[0]["clubId"]
 
 
-def get_recent_matches(club_id: str) -> list[dict]:
-    """The club's most recent league matches. EA only returns the latest few."""
-    return _get("clubs/matches", clubIds=club_id, matchType="leagueMatch")
+def get_recent_matches(club_id: str, match_type: str = "leagueMatch") -> list[dict]:
+    """The latest matches of one type ("leagueMatch" or "playoffMatch"). EA keeps only the last 10."""
+    return _get("clubs/matches", clubIds=club_id, matchType=match_type, maxResultCount=10)
+
+
+def get_career(club_id: str) -> dict:
+    """All-time totals for the club and its members, as EA sends them."""
+    return {
+        "club": _get("clubs/overallStats", clubIds=club_id)[0],
+        "season_finishes": _get("club/playoffAchievements", clubId=club_id),
+        "members": _get("members/stats", clubId=club_id)["members"],
+    }
