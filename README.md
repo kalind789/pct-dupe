@@ -27,7 +27,11 @@ uv run pytest
 ## Get new matches
 
 Click **Fetch latest matches** in the sidebar, or run `uv run pct-dupe`.
-EA only returns recent matches, so fetch after each session.
+This saves league and playoff matches and EA's career totals. EA only returns
+the last 10 matches of each kind, so fetch after each session.
+
+The sidebar switch shows league or playoff matches; **Career totals** shows
+EA's all-time numbers.
 
 To use another club, change `CLUB_NAME` in `src/pct_dupe/config.py`.
 

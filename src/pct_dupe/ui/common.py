@@ -8,7 +8,7 @@ import streamlit as st
 from pct_dupe.analytics.rating import rate
 from pct_dupe.analytics.tables import club_games, find_club_id, player_matches
 from pct_dupe.analytics.xg import add_xg, fit_shot_values
-from pct_dupe.data.db import load_matches
+from pct_dupe.data.db import load_career, load_matches
 
 XG_HELP = (
     "A coarse estimate: each shot is worth the saved conversion rate for its zone "
@@ -29,8 +29,12 @@ class Context:
 
 
 @st.cache_data
-def load_context() -> Context | None:
-    """None until a match is saved. Cleared after fetching new matches."""
+def load_context(competition: str = "league") -> Context | None:
+    """The pages' data for "league" or "playoff" matches. None until a match is saved.
+
+    Ratings compare against every saved match of both kinds, so a rating means the
+    same thing in either view. Cleared after fetching.
+    """
     data = load_matches()
     club_id = find_club_id(data)
     if club_id is None:
@@ -38,15 +42,22 @@ def load_context() -> Context | None:
     # Comparisons use every saved match; the pages show the ones we played.
     table = player_matches(data)
     everyone = rate(add_xg(table))
-    ours_data = [m for m in data if club_id in m["clubs"]]
+    ours_data = [m for m in data if club_id in m["clubs"] and m["competition"] == competition]
+    shown = {m["matchId"] for m in ours_data}
+    everyone = everyone[everyone["match_id"].isin(shown)].reset_index(drop=True)
     return Context(
         data=ours_data,
         club_id=club_id,
-        games=club_games(ours_data, club_id),
+        games=club_games(ours_data, club_id) if ours_data else pd.DataFrame(),
         everyone=everyone,
         ours=everyone[everyone["club_id"] == club_id].reset_index(drop=True),
         shot_values=fit_shot_values(table),
     )
+
+
+@st.cache_data
+def load_totals() -> tuple[int, dict] | None:
+    return load_career()
 
 
 COLUMNS = {
